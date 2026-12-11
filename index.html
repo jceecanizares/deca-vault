@@ -733,6 +733,17 @@
           </div>
         </div>
 
+        <!-- Facebook / Messenger Profile Name (Standard Setup) -->
+        <div class="p-3 bg-blue-50/70 border border-blue-200 rounded-xl">
+          <label class="block text-xs font-bold text-blue-950 mb-1 flex items-center gap-1.5">
+            <i data-lucide="facebook" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span>Facebook Profile / Messenger Name (Standard FB Name Column)</span>
+          </label>
+          <input type="text" id="modalFbName" placeholder="e.g. Rom De Ocera-Saliddin" 
+            class="w-full px-3 py-2 text-sm bg-white border border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:outline-none font-semibold text-slate-900">
+          <p class="text-[11px] text-blue-700 mt-1">Awtomatikong magsi-sync sa Col B (FB Name) bago ang Full Name sa Google Sheet.</p>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
@@ -794,14 +805,14 @@
             <input type="number" id="modalIncome" oninput="checkIncomeCeiling()" placeholder="e.g. 25000" 
               class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             <div id="ceilingAlert" class="mt-1 text-[11px] font-medium text-slate-500">
-              *Pangasinan 8th Decile Ceiling: ₱34,685.83 (OFWs exempt).
+              *Other Region / Pangasinan 8th Decile Ceiling: ₱40,344.16 (NCR: ₱51,734.99; OFWs exempt).
             </div>
           </div>
         </div>
 
         <!-- Outlay & Unit Preference -->
         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">₱10,000 Total Move-In Cash Outlay Tracker</h4>
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">₱15,000 Batch 2 Cash Outlay Tracker</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">₱5,000 Reservation Fee</label>
@@ -811,7 +822,7 @@
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">₱5,000 Advance Downpayment (2 Mos)</label>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">₱10,000 Equity (4 Mos × ₱2,500)</label>
               <select id="modalAdvanceDp" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
                 <option value="Not Started (₱5,000 - 2 mos)">Not Started (₱5,000)</option>
                 <option value="Month 1 Paid (₱2,500)">Month 1 Paid (₱2,500)</option>
@@ -1736,6 +1747,7 @@ function doGet(e) {
       document.getElementById('clientForm').reset();
       document.getElementById('modalConsultant').value = 'John Edcee Cañizares (0919 368 2062)';
       document.getElementById('modalManager').value = 'Rowena Comilang (North Forbes Realty / Deca Gold)';
+      if (document.getElementById('modalFbName')) document.getElementById('modalFbName').value = '';
       document.querySelector('input[name="modalStatus"][value="1"]').checked = true;
       document.getElementById('btnDeleteClient').classList.add('hidden');
       document.getElementById('clientModal').classList.remove('hidden');
@@ -1750,6 +1762,7 @@ function doGet(e) {
       document.getElementById('clientId').value = client.id;
       document.getElementById('modalConsultant').value = client.salesConsultant || 'John Edcee Cañizares (0919 368 2062)';
       document.getElementById('modalManager').value = client.agencyManager || 'Rowena Comilang (North Forbes Realty / Deca Gold)';
+      if (document.getElementById('modalFbName')) document.getElementById('modalFbName').value = client.fbName || '';
       document.getElementById('modalName').value = client.name || '';
       document.getElementById('modalPhone').value = client.phone || '';
       document.getElementById('modalMessenger').value = client.messenger || '';
@@ -1797,6 +1810,7 @@ function doGet(e) {
       if (statusCode === 3) statusText = 'Submitted docs to DECA';
 
       const clientData = {
+        fbName: (document.getElementById('modalFbName') ? document.getElementById('modalFbName').value.trim() : ''),
         salesConsultant: document.getElementById('modalConsultant').value.trim() || 'John Edcee Cañizares (0919 368 2062)',
         agencyManager: document.getElementById('modalManager').value.trim() || 'Rowena Comilang (North Forbes Realty / Deca Gold)',
         name: document.getElementById('modalName').value.trim(),
@@ -1881,14 +1895,14 @@ function doGet(e) {
       }
 
       if (income <= 0) {
-        alertEl.innerHTML = `<span class="text-slate-500">*Pangasinan 8th Decile Ceiling: ₱34,685.83 / month.</span>`;
+        alertEl.innerHTML = `<span class="text-slate-500">*Other Region / Pangasinan 8th Decile Ceiling: ₱40,344.16 / month (NCR: ₱51,734.99).</span>`;
         return;
       }
 
-      if (income <= 34685.83) {
-        alertEl.innerHTML = `<span class="text-emerald-600 font-bold">✅ Pasok sa 4PH Pangasinan Limit (₱${income.toLocaleString()} ≤ ₱34,685.83). Subsidized interest eligible!</span>`;
+      if (income <= 40344.16) {
+        alertEl.innerHTML = `<span class="text-emerald-600 font-bold">✅ Pasok sa 4PH Other Region / Pangasinan Limit (₱${income.toLocaleString()} ≤ ₱40,344.16). Subsidized interest eligible!</span>`;
       } else {
-        alertEl.innerHTML = `<span class="text-amber-600 font-bold">⚠️ Lampas sa 8th decile (₱${income.toLocaleString()} > ₱34,685.83). Kailangan ng regular Pag-IBIG track o co-borrower assessment.</span>`;
+        alertEl.innerHTML = `<span class="text-amber-600 font-bold">⚠️ Lampas sa 8th decile (₱${income.toLocaleString()} > ₱40,344.16). Kailangan ng regular Pag-IBIG track o co-borrower assessment.</span>`;
       }
     }
 
@@ -1912,7 +1926,7 @@ function doGet(e) {
 
       if (c.statusCode === 1) {
         // Pre-qualified script
-        script = `Magandang araw po Ma'am/Sir ${firstName}! 😊 This is John Edcee Cañizares mula sa Deca Homes Urdaneta (North Forbes Realty / Deca Gold).\n\nGood news po! Base sa inyong assessment at Pag-IBIG details, PRE-QUALIFIED na po kayo para sa ating 2-Storey Townhouse sa Deca Homes Urdaneta sa ilalim ng Expanded 4PH Program! 🎉\n\n📌 Quick Summary ng Package:\n• Total Move-In Cash Out: ₱10,000 lamang (₱5k Reservation + ₱5k Advance DP)\n• Subsidized monthly Pag-IBIG amortization starting ~₱4,849/month\n• Zero balloon payment!\n\nKailan po kayo pinaka-available for site viewing sa Brgy. Nancayasan para makapili po tayo ng magandang block and lot? Message nyo lang po ako rito or call/text sa 0919 368 2062. Salamat po!`;
+        script = `Magandang araw po Ma'am/Sir ${firstName}! 😊 This is John Edcee Cañizares mula sa Deca Homes Urdaneta (North Forbes Realty / Deca Gold).\n\nGood news po! Base sa inyong assessment at Pag-IBIG details, pasok po kayo sa initial criteria para sa ating 2-Storey Townhouse sa Deca Homes Urdaneta sa ilalim ng Expanded 4PH Program (final approval ay mula sa Pag-IBIG)! 🎉\n\n📌 Quick Summary ng Batch 2 Package (Estimate Only):\n• Total Cash Outlay: ₱15,000 lamang (₱5k Reservation + ₱2,500/mo Equity x 4 mos starting 30 days after RF)\n• Pag-IBIG Loan Value: ₱1,045,000 (Max 30 yrs) | Est. Monthly: ~₱4,826.26/month (estimate only pending NOA)\n• Zero balloon payment!\n\nPara po ma-process ang inyong requirements at checklist, pwede po ba kayong mag-visit sa DECA Office (San Vicente East, Urdaneta City) kasama ang inyong White Form galing kay JC Cañizares? Message nyo lang po ako rito or call/text sa 0919 368 2062. Salamat po!`;
       } else if (c.statusCode === 2) {
         // Complying docs script
         const missing = [];
@@ -2908,21 +2922,21 @@ function doGet(e) {
         box.innerHTML = `
           <div class="flex items-center gap-2 font-bold mb-1">
             <i data-lucide="info" class="w-4 h-4 text-slate-500"></i>
-            <span>Pangasinan 8th Decile Ceiling: ₱34,685.83</span>
+            <span>Other Region / Pangasinan 8th Decile Ceiling: ₱40,344.16</span>
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">
             I-type o i-scan ang monthly income para ma-calculate agad ang 4PH subsidy qualification.
           </p>
         `;
-      } else if (income <= 34685.83) {
+      } else if (income <= 40344.16) {
         box.className = 'p-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-xs text-emerald-900 dark:text-emerald-200';
         box.innerHTML = `
           <div class="flex items-center gap-2 font-bold mb-1 text-emerald-700 dark:text-emerald-300">
             <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
-            <span>Pasok sa 4PH Pangasinan Limit (₱${income.toLocaleString()} ≤ ₱34,685.83)</span>
+            <span>Pasok sa 4PH Other Region / Pangasinan Limit (₱${income.toLocaleString()} ≤ ₱40,344.16)</span>
           </div>
           <p class="text-[11px] text-emerald-800 dark:text-emerald-300 leading-relaxed">
-            Pre-qualified para sa 3% subsidized interest rate (~₱4,849/mo) at ₱10,000 all-in Move-In Cash Outlay!
+            Pasok sa initial criteria para sa 3% subsidized interest rate (~₱4,826.26/mo estimate only, max 30 yrs) at ₱15,000 Batch 2 Cash Outlay!
           </p>
         `;
       } else {
@@ -2930,10 +2944,10 @@ function doGet(e) {
         box.innerHTML = `
           <div class="flex items-center gap-2 font-bold mb-1 text-amber-800 dark:text-amber-300">
             <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
-            <span>Higit sa Pangasinan 8th Decile (₱${income.toLocaleString()} > ₱34,685.83)</span>
+            <span>Higit sa Other Region / Pangasinan 8th Decile (₱${income.toLocaleString()} > ₱40,344.16)</span>
           </div>
           <p class="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
-            Kung may NCR employment, pasok hanggang ₱47,855.83. Kung purely provincial, regular Pag-IBIG loan window o co-borrower assessment ang gagamitin.
+            Kung may NCR employment, pasok hanggang ₱51,734.99. Kung purely provincial, regular Pag-IBIG loan window o co-borrower assessment ang gagamitin.
           </p>
         `;
       }
